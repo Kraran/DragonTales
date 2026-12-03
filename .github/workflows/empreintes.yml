@@ -1,0 +1,49 @@
+name: Empreintes SHA-256 des versions
+
+# Calcule un fichier .sha256 pour chaque .zip d'une version et l'ajoute comme asset.
+# - Automatique à la publication d'une version.
+# - Manuel (onglet Actions > Empreintes SHA-256 des versions > Run workflow) pour une version existante,
+#   ou si le .zip a été ajouté après la publication.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Étiquette de la version (ex. v1.2.0)"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: empreintes-${{ github.event.release.tag_name || inputs.tag }}
+
+jobs:
+  empreintes:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Télécharger les .zip de la version
+        run: |
+          mkdir dist
+          if ! gh release download "$TAG" --pattern '*.zip' --dir dist; then
+            echo "::error::Aucun .zip trouvé dans la version $TAG. Ajoute le .zip puis relance ce flux à la main avec l'étiquette $TAG."
+            exit 1
+          fi
+
+      - name: Calculer les SHA-256
+        working-directory: dist
+        run: |
+          for f in *.zip; do
+            sha256sum "$f" > "$f.sha256"
+            cat "$f.sha256"
+            echo "\`$(cat "$f.sha256")\`" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Ajouter les .sha256 à la version
+        run: gh release upload "$TAG" dist/*.sha256 --clobber

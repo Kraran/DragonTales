@@ -54,7 +54,7 @@ let bad=0; const ok=(k,v,d)=>{ if(!v) bad++; console.log((v?'ok   ':'ÉCHEC ')+k
  ok('étagère : deux fins découvertes',/Fins découvertes : 2 sur 8/.test(await p.innerText('.shFins')));
  await p.click('.shFins'); await p.waitForTimeout(100);
  t=await ovText();
- ok('collection : la victoire en tête, datée',(await p.$$('#overlay .fnItem.won:not(.unk)')).length===1&&/Victoire/.test(t)&&/le \d+ \w+ 20\d\d/.test(t),t);
+ ok('collection : la victoire en tête, datée',(await p.$$('#overlay .fnItem.won:not(.unk)')).length===1&&/Victoire/.test(t)&&/le \d+ \p{L}+ 20\d\d/u.test(t),t);
  await p.keyboard.press('Escape');
  // El Diablero : fin reconnue au lieu (l'homme à la machette)
  await pick(/El Diablero/);
