@@ -1,4 +1,5 @@
-# Assemble DragonTales.html et prépare la version GitHub en brouillon, avec DragonTales-X.Y.Z.zip (la page et Jouer.bat).
+# Assemble DragonTales.html et prépare la version GitHub en brouillon, avec DragonTales-X.Y.Z.zip (la page et Jouer.bat)
+# et son empreinte DragonTales-X.Y.Z.zip.sha256.
 # Se lance à la main (onglet Actions > Version > Run workflow) ou quand on pousse une étiquette vX.Y.Z.
 # Le numéro vient du fichier VERSION ; les notes de docs/versions/vX.Y.Z.md. L'étiquette est créée à la publication.
 name: Version
@@ -27,6 +28,9 @@ jobs:
           mkdir "DragonTales-$V"
           cp DragonTales.html Jouer.bat "DragonTales-$V/"
           zip -r "DragonTales-$V.zip" "DragonTales-$V"
+          sha256sum "DragonTales-$V.zip" > "DragonTales-$V.zip.sha256"
+          cat "DragonTales-$V.zip.sha256"
+          echo "\`$(cat "DragonTales-$V.zip.sha256")\`" >> "$GITHUB_STEP_SUMMARY"
       - name: Créer la version en brouillon
         env:
           GH_TOKEN: ${{ github.token }}
@@ -36,4 +40,4 @@ jobs:
           if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" >/dev/null 2>&1; then echo "La version $TAG est déjà publiée."; exit 0; fi
           NOTES="docs/versions/$TAG.md"
           if [ -f "$NOTES" ]; then set -- --notes-file "$NOTES"; else set -- --generate-notes; fi
-          gh release create "$TAG" "DragonTales-$(cat VERSION).zip" --draft --target "$GITHUB_SHA" --title "DragonTales $(cat VERSION)" "$@"
+          gh release create "$TAG" "DragonTales-$(cat VERSION).zip" "DragonTales-$(cat VERSION).zip.sha256" --draft --target "$GITHUB_SHA" --title "DragonTales $(cat VERSION)" "$@"
