@@ -27,6 +27,8 @@ jobs:
           done
       - name: Liste des fins de chaque aventure
         run: node tests/fins.js
+      - name: Accents dans les commandes
+        run: node tests/accents.js
       - name: Assembler la page
         run: python build.py
       - name: Installer Playwright (avec le Chrome de la machine)

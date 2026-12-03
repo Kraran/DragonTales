@@ -57,6 +57,9 @@ let bad=0; const say=(k,v)=>{ if(v===false) bad++; console.log((v===false?'ÉCHE
  await p.click('#overlay button:has-text("Commencer")'); await p.fill('#in','regarder'); await p.keyboard.press('Enter'); await p.keyboard.press('ArrowUp');
  await p.click('.coin'); await p.click('#overlay button.main'); await p.waitForTimeout(200);
  say('indice',(await p.innerText('#log .turn.hint')).replace(/\n+/g,' | ').slice(0,160));
+ // les accents ne doivent pas atteindre la machine (7 bits : « É » deviendrait « I »)
+ say('commande accentuée en ASCII',await p.evaluate(()=>{ const d=window.__dt; if(d.m.wait!=='line') return 'pas de saisie';
+   d.send('EXAMINE ÉPÉE','examine épée'); let s=''; for(let a=0x02DD;d.m.mem[a];a++) s+=String.fromCharCode(d.m.mem[a]); return s; })==='EXAMINE EPEE');
  await p.screenshot({path:OUT+'/9-jeu-fr.png'});
  say('erreurs JS',JSON.stringify(errs)); say('aucune erreur JavaScript',errs.length===0);
  await b.close(); console.log(bad?bad+' échec(s)':'tout est bon'); process.exit(bad?1:0);})();

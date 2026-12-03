@@ -59,4 +59,11 @@ function Machine(bin,io,cfg){
     snapshot(){return {m:mem.slice(0,0x8000),c:cpu.dump(),w:wait};},
     restore(s){mem.set(s.m,0);cpu.load(s.c);wait=s.w;yn=false;}};
 }
+// Le Dragon ne connaît que l'ASCII (et la machine garde 7 bits : « É » deviendrait « I »).
+// Tout ce qui part vers un programme d'origine passe par ici : accents enlevés, Œ/Æ dédoublés, guillemets simplifiés, le reste supprimé.
+Machine.ascii=function(s){
+  return String(s).replace(/[’‘`]/g,"'").replace(/[«»“”]/g,'"').replace(/[–—]/g,'-').replace(/…/g,'...').replace(/\u00A0|\u202F/g,' ')
+    .replace(/Œ/g,'OE').replace(/œ/g,'oe').replace(/Æ/g,'AE').replace(/æ/g,'ae').replace(/ß/g,'ss')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\x00-\x7F]/g,'');
+};
 if(typeof module!=='undefined')module.exports=Machine;

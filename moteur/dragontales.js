@@ -397,6 +397,11 @@ const ioBasic={
 };
 const SEED=/[#&]graine=(\d+)/.exec(location.hash);   // essais : DragonTales.html#graine=2 fixe le hasard des jeux BASIC
 const m=FLUX?Flux(bin,ioBasic,Object.assign({},ADV.machine,SEED?{seed:+SEED[1]}:{})):BASIC?Basic(bin,ioBasic,Object.assign({echo:false},ADV.machine,SEED?{seed:+SEED[1]}:{})):Machine(bin,io,ADV.machine);
+{ // tout ce qui part vers le programme d'origine passe en ASCII (mode anglais, nom tapé après un verbe, réponse libre, touche du mode classique)
+  const line=m.line, key=m.key;
+  m.line=s=>line(Machine.ascii(s));
+  m.key=c=>key(typeof c==='number'&&c>127?(Machine.ascii(String.fromCharCode(c)).toUpperCase().charCodeAt(0)||32):typeof c==='string'?(Machine.ascii(c)||' '):c);
+}
 const mem=m.mem;
 
 // ---------- lecture de l'état du jeu ----------
